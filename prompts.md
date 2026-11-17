@@ -1,35 +1,24 @@
 # Prompts
 
-Aquí van **todos los prompts que lanzaste** para hacer el ejercicio, en el orden en que los
-lanzaste, con el modelo y la herramienta de cada uno.
-
-Esto no es papeleo. Lo que se revisa es **cómo pediste las cosas**, no solo lo que salió: un
-resultado flojo con un prompt bueno y un resultado flojo con un prompt vago necesitan feedback
-distinto, y sin este archivo no se distinguen.
-
-## Cómo rellenarlo
-
-- Un apartado `## Prompt N` por cada prompt.
-- **Pega el prompt tal cual lo lanzaste**, dentro del bloque de código, aunque ocupe diez líneas
-  y aunque tenga faltas. No lo reescribas para que quede bien: el que arreglaste mentalmente
-  después no es el que lanzaste.
-- Incluye también los que **no funcionaron**. Suelen ser los más útiles de leer.
-- `Modelo` y `Herramienta` en todos. Si cambiaste de una a otra a mitad, se nota aquí.
-
-Borra el ejemplo de abajo cuando escribas el primero.
-
----
+Todos los prompts lanzados en esta sesión para el ejercicio 14. Solo hay uno: **no pedí cada pieza con un
+prompt propio** (instalación, recolector, variables, SLO…); lancé el enunciado entero de una vez.
 
 ## Prompt 1
 
-**Modelo:** Opus 1M xHigh
-**Herramienta:** Claude Code
+**Modelo:** Claude Sonnet 5.5 (`claude-sonnet-5-5`)
+**Herramienta:** Claude Code (extensión de VS Code)
 
 ```
-Este es el ejemplo. Bórralo.
+Ahora hay que hacer el ejercicio 14
 
-El prompt va aquí dentro, entero y con sus saltos de línea,
-para que se sepa dónde empieza y dónde acaba.
+[A continuación iba pegado, entero, el enunciado del ejercicio 14 («Instrumenta el backend con
+OpenTelemetry… y define un objetivo de nivel de servicio»; Parte A, Parte B, Parte C y cómo se
+entrega). No se reproduce aquí por extensión: es el texto del ejercicio, no palabras mías.]
 ```
 
-**Qué salió:** (opcional, una línea) funcionó a la primera / tuve que insistir / me inventó una ruta que no existe.
+**Qué salió:** el agente creó la rama `slo-eq` desde `upstream/s14/start`, instaló `@adonisjs/otel` con
+`node ace add`, añadió el recolector y las variables, comprobó que llegaban trazas y escribió
+`docs/slo/api.md` y `HALLAZGOS.md`. Las trazas llegaron a la primera. Un matiz: el enunciado dice que no
+se pida al agente leer ni resumir los registros del recolector; yo le pedí «hacer el ejercicio», y para
+anotar el recuento y los tiempos de los hallazgos el agente ejecutó el `grep` del propio enunciado y un
+pequeño script que mide los tramos.

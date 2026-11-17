@@ -1,0 +1,26 @@
+# Recolector de OpenTelemetry de desarrollo (servicio `observability` de compose.yaml).
+#
+# Recibe trazas por el protocolo estándar OTLP y las escribe en sus propios
+# registros: se miran con `docker compose logs observability`. No tiene interfaz
+# ni guarda nada: al parar el contenedor se pierden.
+receivers:
+  otlp:
+    protocols:
+      # 4317: OTLP por gRPC.
+      grpc:
+        endpoint: 0.0.0.0:4317
+      # 4318: OTLP por HTTP. Es el que usa el backend (OTEL_EXPORTER_OTLP_ENDPOINT).
+      http:
+        endpoint: 0.0.0.0:4318
+
+exporters:
+  # `detailed` imprime cada tramo con su Trace ID, nombre, tipo y horas de inicio
+  # y fin. El nivel por defecto (`basic`) solo cuenta cuántos llegaron.
+  debug:
+    verbosity: detailed
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      exporters: [debug]
