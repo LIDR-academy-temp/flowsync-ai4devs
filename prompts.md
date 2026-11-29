@@ -22,14 +22,40 @@ Borra el ejemplo de abajo cuando escribas el primero.
 
 ## Prompt 1
 
-**Modelo:** Opus 1M xHigh
+**Modelo:** Opus 5.5
 **Herramienta:** Claude Code
 
 ```
-Este es el ejemplo. Bórralo.
-
-El prompt va aquí dentro, entero y con sus saltos de línea,
-para que se sepa dónde empieza y dónde acaba.
+Vamos a realizar los test del requerimiento "Cuando una tarea está vencida", descripto en openspec/specs/tasks/spec.md. Solo este requerimiento. Solo los escenarios de ese requerimiento. No tener en cuenta el código desarrollado, solo la spec.
+Escribe un archivo de tests funcionales que los ejerza entrando por HTTP, igual que entra la aplicación que consume este backend. Uno por Scenario.
+No tocar ningún archivo fuera de backend/tests/
+Los tests comprueban lo que sale en la respuesta, no lo que devuelve un método interno. El campo se llama isOverdue y viaja en el cuerpo.
+El día de referencia se pasa por parámetro. No usar fechas calculadas o del sistema.
+Sigue la forma de aislamiento que ya usan los tests de backend/tests/functional/, sin inventar otra.
+No des por hecho ningún identificador: usa el que te devuelva la creación.
+No comitees ningún archivo ni lo agregues al stage. Lo haré yo al finalizar
+Guarda cada uno de los prompts en el archivo prompts.md en la raiz
 ```
 
-**Qué salió:** (opcional, una línea) funcionó a la primera / tuve que insistir / me inventó una ruta que no existe.
+## Prompt 2
+
+**Modelo:** Opus 5.5
+**Herramienta:** Claude Code
+
+```
+Realizar los test unitarios del método isOverdueOn, en backend/app/models/task.ts. 
+Crea backend/tests/unit/ y escribe ahí sus bordes, sin servidor y sin base de datos:
+Tener en cuenta los siguientes casos:
+[] Fecha anterior al día de referencia, y la tarea sin hacer.
+[] Fecha exactamente igual al día de referencia.
+[] Fecha posterior.
+[] Sin fecha.
+[] Tarea ya hecha, con la fecha pasada.
+
+Y añade un caso más que no sale de la spec: que la regla se comporte igual reciba la fecha COMO TEXTO O COMO OBJETO DE FECHA.
+
+Actualizá cada prompt en prompts.md de la raiz del proyecto.
+
+No commitees nada. Nos encargaremos luego
+No modificar nada más que lo indicado. Solo escribir en backend/tests/unit/ los tests
+```
