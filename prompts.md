@@ -872,3 +872,131 @@ Detente al finalizar.
 ```
 
 **Qué salió:** registro redactado en este archivo; las comprobaciones posteriores a su redacción se informan en el chat.
+
+## Prompt 9
+
+**Título:** Commit definitivo del ejercicio
+**Modelo:** Sonnet 5.5 (`claude-sonnet-5-5`)
+**Herramienta:** Claude Code
+**Effort:** high
+
+```
+Estamos cerrando la Parte D del ejercicio obligatorio
+del Módulo 9 de AI4Devs/LIDR.
+
+El usuario ha revisado y autorizado expresamente el commit
+local de los seis archivos preparados en el índice Git.
+
+VERIFICACIÓN PREVIA
+
+Comprueba:
+
+- Directorio:
+  /Users/fer/apps/lidr/flowsync-ai4devs-studio-m09
+- Rama: bloqueo-fp.
+- HEAD: cebf51a9dffdadcb591a6dceab16419bc6d69942.
+- Remotos configurados.
+- Ausencia de cambios unstaged.
+- Ausencia de archivos sin seguimiento.
+
+Los únicos archivos staged autorizados son:
+
+A  .claude/hooks/datos-que-no-salen.sh
+M  .claude/settings.json
+M  CLAUDE.md
+M  HALLAZGOS.md
+A  docs/seguridad/registro-de-bloqueos.md
+M  prompts.md
+
+El diff preparado debe contener:
+
+- 6 archivos.
+- 1087 inserciones.
+- 9 eliminaciones.
+- Hook con modo Git 100755.
+
+Verifica la integridad del diff mediante:
+
+git diff --cached --binary | shasum -a 256
+
+SHA-256 esperado:
+
+625aa61359e92401dab1c8d50f5b2aefa57949b99d4173388eaa4cb04991af81
+
+Ejecuta también git diff --cached --check.
+
+Si alguna comprobación no coincide, detente e informa.
+No corrijas automáticamente ninguna discrepancia.
+
+COMMIT AUTORIZADO
+
+Si todas las comprobaciones son satisfactorias, ejecuta
+mediante una llamada independiente a la herramienta Bash:
+
+git commit -m "feat(security): add privacy guardrails for agent commits"
+
+Esta operación debe quedar sometida al hook PreToolUse
+datos-que-no-salen.sh actualmente configurado.
+
+No invoques manualmente el hook como sustituto de la
+interceptación real.
+
+No utilices la skill /commit.
+
+Si el hook bloquea la operación:
+
+- Conserva la evidencia.
+- Informa del mensaje observado.
+- No modifiques los archivos.
+- No alteres el índice.
+- No reintentes el commit.
+- Detente.
+
+VERIFICACIÓN POSTERIOR
+
+Si el commit se crea correctamente, comprueba:
+
+1. SHA completo y abreviado del nuevo commit.
+2. Mensaje del commit.
+3. Identidad del commit padre.
+4. Archivos incluidos y resumen de cambios.
+5. Modo Git 100755 del hook.
+6. Ausencia de cambios staged y unstaged.
+7. Ausencia de archivos sin seguimiento.
+8. Conservación de las dos entradas del registro de bloqueos.
+9. Número de commits por delante de upstream/s9/start.
+10. Coincidencia del diff del nuevo commit con la huella
+    SHA-256 previamente autorizada.
+
+Distingue la aceptación observada del commit de cualquier
+afirmación sobre la seguridad integral del guardarraíl.
+
+RESTRICCIONES
+
+- No modifiques ningún archivo.
+- No modifiques prompts.md.
+- No ejecutes git add.
+- No desactives, modifiques ni eludas el hook.
+- No realices amend, reset, rebase, revert ni merge.
+- No ejecutes git gc, git prune ni git clean.
+- No leas archivos sensibles.
+- No utilices MCP ni subagentes.
+- No ejecutes git fetch ni git pull.
+- No realices push.
+- No abras ningún PR.
+- No realices operaciones remotas.
+
+ENTREGA
+
+A. Verificaciones previas.
+B. Resultado real del intento de commit.
+C. SHA y mensaje del nuevo commit, si se creó.
+D. Verificación de integridad del contenido commiteado.
+E. Estado final de Git.
+F. Estado del registro de bloqueos.
+G. Limitaciones o incidencias.
+
+Detente al finalizar.
+```
+
+**Qué salió:** commit local bda5cb9 creado correctamente con los seis archivos autorizados, huella SHA-256 idéntica a la revisada, working tree limpio y dos entradas del registro conservadas. No se observó directamente la ejecución silenciosa del hook en este intento. Sin push ni PR.
