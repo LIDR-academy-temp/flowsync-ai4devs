@@ -1,26 +1,3 @@
-# Hallazgos
-
-Aquí van **las tres líneas** del ejercicio, una por cada punto de abajo. Es lo único que hay que
-traer hecho: un cambio de motor a medias con estas tres líneas escritas vale más que lo contrario,
-porque lo que se discute en el directo es dónde te chocaste.
-
-Escribe **una sola línea por punto**, con tus palabras y con lo que mediste, no con lo que suponías.
-
-## 1. Las filas que cambian y la rama
-
-Cuántas filas cambian de valor en tu cambio de esquema, medido con una consulta, y en qué rama del
-árbol de reversibilidad cae. Si tu migración no toca datos, dilo tal cual: también es una respuesta.
-
--
-
-## 2. Lo que la batería de pruebas no podía ver
-
-Una cosa que la batería de pruebas no podía ver. Si no encontraste ninguna, escribe qué buscaste y dónde.
-
--
-
-## 3. Tu duda
-
-De qué dudaste, o qué no pudiste comprobar.
-
--
+1. Bajarían los commits por mes (17, 32, 15, 37 y 3 de julio a noviembre de 2026, sobre 104) si se dejara de trabajar en la rama, se moviera el trabajo a ramas no fusionadas, se hicieran commits menos y más grandes o se reescribiera el historial con squash; bajarían las líneas añadidas (2096, 2043, 0, 2915 y 5 en los cuatro directorios medidos) si parara el desarrollo, el esfuerzo pasara a tests y docs, dejara de commitearse código generado o el código nuevo fuera más compacto; de todo eso, solo serían buena noticia que el código generado deje de contarse como escrito, que el esfuerzo vaya a tests y documentación y que la misma funcionalidad necesite menos líneas.
+2. Sobrevive hoy el 79,7 % de lo añadido hasta el 2026-07-31 (1671 de 2096 líneas, 3 commits) y el 88,8 % de lo añadido hasta el 2026-08-31 (3676 de 4139, 13 commits); lo invalida que `git blame` atribuye cada línea al último commit que la tocó (un reformateo o una línea movida cuenta como no superviviente), que `schema.ts` es generado y entra en la cuenta, que cualquier rebase cambia las fechas (ya pasó el 2026-08-28: con fecha de commit, julio baja al 53,0 %) y que julio son solo 3 commits.
+3. La decisión D (cuánto consumo tiene cada equipo) no tenía ninguna pieza que la respondiera, y de las 22 piezas clasificadas 14 solo recomiendan: el harness obliga únicamente con `permissions.deny`, los dos hooks `PreToolUse`, la lista `tools` de cada agente y el apagado de MCP en `settings.local.json`.
