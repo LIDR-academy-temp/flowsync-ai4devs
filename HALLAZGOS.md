@@ -1,26 +1,3 @@
-# Hallazgos
-
-Aquí van **las tres líneas** del ejercicio, una por cada punto de abajo. Es lo único que hay que
-traer hecho: un cambio de motor a medias con estas tres líneas escritas vale más que lo contrario,
-porque lo que se discute en el directo es dónde te chocaste.
-
-Escribe **una sola línea por punto**, con tus palabras y con lo que mediste, no con lo que suponías.
-
-## 1. Las filas que cambian y la rama
-
-Cuántas filas cambian de valor en tu cambio de esquema, medido con una consulta, y en qué rama del
-árbol de reversibilidad cae. Si tu migración no toca datos, dilo tal cual: también es una respuesta.
-
--
-
-## 2. Lo que la batería de pruebas no podía ver
-
-Una cosa que la batería de pruebas no podía ver. Si no encontraste ninguna, escribe qué buscaste y dónde.
-
--
-
-## 3. Tu duda
-
-De qué dudaste, o qué no pudiste comprobar.
-
--
+1. Los commits y las líneas añadidas por mes (104 commits y 50 130 líneas en total, de las que 21 806 son código generado y 19 822 —el 39 %— solo los dos `package-lock.json`) bajarían si se deja de trabajar, si el trabajo se va a una rama que nunca se fusiona o si los squash cancelan los vaivenes intermedios, y eso es ruido de medición, no señal; pero bajarían como buena noticia si se acaba el andamiaje de dependencias y de código generado, o si el trabajo pasa a borrar y reutilizar en vez de añadir, porque «líneas añadidas» mide volumen de texto y no distingue «no hice nada» de «simplifiqué».
+2. De las líneas que los commits añadieron en `backend/app`, `backend/database`, `backend/start` y `frontend/src`, `git blame` atribuye hoy 1 671 de 2 096 (**79,7 %**, muestra de 3 commits) al corte del 2026-07-31 y 3 676 de 4 139 (**88,8 %**, muestra de 13) al del 2026-08-31, las dos por fecha de autor; la invalidan que `blame` mide quién tocó la línea la última y no quién la escribió (un `prettier --write` masivo o un renombrado hunden la proporción sin reescribir nada), que la muestra de julio son 3 commits y uno es el *scaffolding* inicial del starter, y que con la fecha de commit ese mismo corte se queda en 53,0 % (464 de 876) porque dos commits de julio aterrizaron 34 días después.
+3. La decisión que no tenía ninguna pieza que la respondiera es la **D, cuánto consumo tiene cada equipo**: ni un límite, ni una atribución, ni una medición en `CLAUDE.md`, `AGENTS.md`, `.claude/` ni `.mcp.json` —lo único que existe son topes por ejecución en `.github/workflows/revisor.yml`, fuera de esas cuatro ubicaciones, y con el gasto cayendo sobre la suscripción personal de quien acuñó el token—; y de las piezas que sí encontré, **7 solo recomiendan**: 2 en A (`CLAUDE.md:167` y `:174`, y los cuerpos de los 5 agentes, que prometen no tocar `backend/tests/` ni los `*.stories.tsx` llevando `Write` y `Edit` sin restricción de ruta) y 5 en B (los dos hooks `PostToolUse`, que avisan cuando el fichero ya está escrito, más `CLAUDE.md:34`, `:169`, `:174` y `copia-produccion.sh:3`).
