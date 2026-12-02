@@ -43,6 +43,8 @@ Sin preguntar, un agente no puede:
 - Solo texto: `CLAUDE.md`, «Reglas de proceso» (ramas, commit por petición, PR una vez); `.claude/skills/backend-feature/SKILL.md` y `.claude/skills/frontend-feature/SKILL.md` (parada para aprobación, tests e historias congelados por `shasum`); `.claude/skills/revisar-migracion/SKILL.md` (probar solo en `db-test`); el cuerpo de `.claude/agents/*.md` (nada de git que cambie el estado, no instalar, no arrancar servidores).
 - Sin ningún archivo que lo imponga: la prohibición de empujar a un remoto, de desplegar, de publicar y de instalar dependencias. No hay regla en `permissions.deny` para `git push`, para `npm install` ni para los conectores que escriben en GitHub, Jira o Postman. `.claude/skills/frontend-feature/SKILL.md` ordena hoy `git push` y `gh pr create` en su paso 8, y `.claude/agents/ui-implementer.md` ordena `npx shadcn@latest add`: las dos skills contradicen esta decisión mientras no se cambien.
 
+**Corrección aplicada el 2026-12-02.** De las contradicciones encontradas se corrigió una sola en `CLAUDE.md`, «Reglas de proceso»: decía que el hook `datos-que-no-salen.sh` revisa «cada `git commit`», y solo revisa los lanzados desde Bash. Ahora lo dice, y añade que los commits se hacen siempre desde Bash porque un conector MCP de git no pasa por el hook. Se eligió esa porque es la única afirmación falsa dentro del propio `CLAUDE.md`: las demás (MCP apagados, `pre-push` sin activar, Postman sin clave) son desajustes del clon o del entorno, y un agente que leyera «cada commit» podría commitear por un conector creyendo que el guardarraíl le cubre.
+
 **Quién la revisa.** PENDIENTE.
 
 **Fecha de revisión.** 2027-01-01.
