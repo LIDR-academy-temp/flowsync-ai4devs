@@ -36,7 +36,14 @@ Lo que esta decisión deja fuera de «sin preguntar» en los procedimientos de h
 
 Ejecutar los tests incluye que `make test` lanza `make migrate`, que migra también la base de desarrollo (`implementer.md`:23).
 
-**Dónde se ejecuta.** `.claude/settings.json`. Hoy solo tiene el veto de `backups/` y dos hooks `PreToolUse` (`datos-que-no-salen.sh` y `sin-borrar-datos.sh`). Las reglas de esta decisión todavía no están escritas allí. La condición «en una rama de trabajo» no se puede expresar con `permissions`: necesita un hook.
+**Dónde se ejecuta.** `.claude/settings.json`. En `permissions.deny` están `git push`, `npm publish`, `npm install` y `node ace add`, además del veto de `backups/`. Una regla `deny` es más estricta que «preguntando»: el agente no puede lanzar la orden ni con permiso, y la tiene que lanzar una persona. Siguen sin regla:
+
+- desplegar;
+- `gh pr create`, que empuja por dentro;
+- las llamadas MCP que publican (Postman, Jira);
+- otras formas de instalar: `npm i`, `npm add`, `npm --prefix … install`, `npx`.
+
+La condición «en una rama de trabajo» no se puede expresar con `permissions`: necesita un hook.
 
 **Quién la revisa.** PENDIENTE
 
@@ -72,6 +79,18 @@ Ejecutar los tests incluye que `make test` lanza `make migrate`, que migra tambi
 **Quién la revisa.** PENDIENTE
 
 **Fecha de revisión.** 2027-01-01
+
+## Corrección hecha en `CLAUDE.md`
+
+La revisión del 2026-12-02 encontró siete afirmaciones de `CLAUDE.md` que el estado del repositorio contradice. Se corrigió una sola, la de la línea 171 de las «Reglas de proceso». Decía que el documento OpenAPI «se construye en cada petición y no hay fichero que generar», cuando las líneas 47-48 del mismo archivo, `backend/commands/openapi_generate.ts` y el workflow `.github/workflows/openapi.yml` dicen que se escribe en `docs/api/openapi.json`, que está versionado y que el CI lo compara.
+
+Se eligió esta y no otra por tres razones:
+
+- Es la única en que **el propio `CLAUDE.md` se contradice**: un agente no puede saber cuál de las dos líneas seguir. Las demás comparan un texto viejo con el código, y basta mirar el código para salir de dudas.
+- Está en una **regla de proceso que el agente aplica sin que nadie lo pida**, al cerrar cada commit que toque rutas, controladores, validadores o transformers. Las demás son descripciones del estado: la tabla de rutas, la lista de tests o el catálogo, que además se remite a `ls`.
+- **Seguirla tiene un coste visible:** un agente que no regenere `docs/api/openapi.json` deja el PR en rojo en `openapi.yml`.
+
+El cambio sustituye esa frase por la que dice dónde se escribe el documento y con qué comando; no toca nada más. Las otras seis siguen abiertas.
 
 ---
 
