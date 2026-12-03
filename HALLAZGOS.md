@@ -1,26 +1,7 @@
 # Hallazgos
 
-Aquí van **las tres líneas** del ejercicio, una por cada punto de abajo. Es lo único que hay que
-traer hecho: un cambio de motor a medias con estas tres líneas escritas vale más que lo contrario,
-porque lo que se discute en el directo es dónde te chocaste.
+1. **Para que bajaran los commits y las líneas por mes** (hoy: 17, 32, 15, 37 y 3 commits, y 16.142, 12.251, 4.710, 14.539 y 2.488 líneas añadidas de julio a noviembre de 2026, con 11.286 y 6.261 de esas líneas en `package-lock.json` en julio y octubre) tendrían que pasar cosas muy distintas: que haya menos trabajo (vacaciones, un equipo bloqueado, una revisión que frena), que se agrupen los cambios en commits más grandes, que se reutilice código en vez de escribirlo (un componente del catálogo, un paquete) o que se genere menos código, y que el proyecto pase de construir a mantener. **Solo algunas serían buena noticia**: reutilizar, borrar y refactorizar en lugar de añadir, o pasar a mantener, sí; un equipo bloqueado o commits gigantes que nadie puede revisar, no. Con estas dos cifras no se puede distinguir un caso del otro, porque miden actividad y no valor.
 
-Escribe **una sola línea por punto**, con tus palabras y con lo que mediste, no con lo que suponías.
+2. **La supervivencia del código es del 79,7 % a 2026-07-31 (1.671 de 2.096 líneas) y del 88,8 % a 2026-08-31 (3.676 de 4.139)** con la fecha de autor, medida con `git blame` en `backend/app`, `backend/database`, `backend/start` y `frontend/src`. Con la fecha de commit en vez de la de autor el corte de julio **baja al 53,0 %** (464 de 876), porque dos commits del 2026-07-25 se registraron el 2026-08-28; el de agosto no cambia. Lo que la invalida como medida: la fecha elegida (los commits se pueden reescribir), que `git blame` cuenta como «no superviviente» una línea solo reformateada, que incluye código autogenerado (`schema.ts`), que en julio la muestra son 3 commits, y que no distingue quién escribió cada línea (47 de 99 commits llevan un `Co-Authored-By: Claude`, pero por commit y no por línea).
 
-## 1. Las filas que cambian y la rama
-
-Cuántas filas cambian de valor en tu cambio de esquema, medido con una consulta, y en qué rama del
-árbol de reversibilidad cae. Si tu migración no toca datos, dilo tal cual: también es una respuesta.
-
--
-
-## 2. Lo que la batería de pruebas no podía ver
-
-Una cosa que la batería de pruebas no podía ver. Si no encontraste ninguna, escribe qué buscaste y dónde.
-
--
-
-## 3. Tu duda
-
-De qué dudaste, o qué no pudiste comprobar.
-
--
+3. **La decisión D (cuánto consumo tiene cada equipo) no tenía ninguna pieza que la respondiera**: lo único que limita gasto es el tope por ejecución del revisor de CI (`--max-turns`, modelo y `timeout-minutes` en `revisor.yml`), que no es un presupuesto por equipo, y `docs/ci-revisor.md` solo explica en qué se va el dinero. De las 23 piezas que encontré para A–D, **12 solo recomiendan** (texto o avisos), 10 obligan y 1 concede; y de las 10 que obligan, 3 no bloquean hoy en mi máquina (los dos hooks de `PreToolUse` sin `jq`, y `pre-push` sin `make hooks`). La decisión C tampoco tenía quien la ejecutara: nada obliga a revisar una herramienta externa antes de conectarla.
