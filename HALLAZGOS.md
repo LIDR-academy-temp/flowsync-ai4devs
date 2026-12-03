@@ -1,26 +1,5 @@
 # Hallazgos
 
-Aquí van **las tres líneas** del ejercicio, una por cada punto de abajo. Es lo único que hay que
-traer hecho: un cambio de motor a medias con estas tres líneas escritas vale más que lo contrario,
-porque lo que se discute en el directo es dónde te chocaste.
-
-Escribe **una sola línea por punto**, con tus palabras y con lo que mediste, no con lo que suponías.
-
-## 1. Las filas que cambian y la rama
-
-Cuántas filas cambian de valor en tu cambio de esquema, medido con una consulta, y en qué rama del
-árbol de reversibilidad cae. Si tu migración no toca datos, dilo tal cual: también es una respuesta.
-
--
-
-## 2. Lo que la batería de pruebas no podía ver
-
-Una cosa que la batería de pruebas no podía ver. Si no encontraste ninguna, escribe qué buscaste y dónde.
-
--
-
-## 3. Tu duda
-
-De qué dudaste, o qué no pudiste comprobar.
-
--
+1. Los commits y las líneas por mes bajarían si dedicara menos trabajo al producto, si dejara trabajo en ramas sin fusionar, si agrupara los cambios en commits más grandes, si reutilizara, simplificara o borrara código, o si el producto madurase; reutilizar, simplificar, borrar y madurar serían buenas noticias, mientras que agrupar en lotes o dejar ramas colgadas no.
+2. Con fecha de autor medí una supervivencia del 79,7 % al 2026-07-31 (1.671 de 2.096 líneas, 3 commits) y del 88,8 % al 2026-08-31 (3.676 de 4.139, 13 commits); con fecha de commit, julio me bajó al 53,0 % (1 commit) porque 8 commits estaban reescritos (rebase o cherry-pick), y la invalidarían el código generado o de arranque (`schema.ts`, historias de Storybook, el esqueleto inicial), las fechas reescritas y cómo atribuye `git blame` (con `-w -M -C` obtuve 81,2 % y 90,5 %).
+3. La decisión D (consumo por equipo) no tenía ninguna pieza que la respondiera; de las piezas que encontré, 12 solo recomiendan: 10 dentro de A–C (`CLAUDE.md`, seis skills y el texto de tres subagentes) y los 2 hooks que solo avisan.
