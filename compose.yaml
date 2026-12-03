@@ -50,5 +50,19 @@ services:
       retries: 30
       start_period: 5s
 
+  # Destino local de las trazas del backend (OpenTelemetry). Se arranca solo, sin
+  # tocar las bases: `docker compose up -d observability`. Las trazas se leen con
+  # `docker compose logs observability`. Configuración en observability/.
+  # Puertos solo en loopback, como `db`: una traza puede llevar rutas y datos de
+  # peticiones, y el recolector no pide autenticación.
+  observability:
+    image: otel/opentelemetry-collector-contrib:0.162.0
+    command: ['--config=/etc/otelcol/config.yaml']
+    volumes:
+      - ./observability/otel-collector.yaml:/etc/otelcol/config.yaml:ro
+    ports:
+      - '127.0.0.1:4317:4317' # OTLP gRPC
+      - '127.0.0.1:4318:4318' # OTLP HTTP
+
 volumes:
   db-data:

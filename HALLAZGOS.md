@@ -1,26 +1,7 @@
 # Hallazgos
 
-Aquí van **las tres líneas** del ejercicio, una por cada punto de abajo. Es lo único que hay que
-traer hecho: un cambio de motor a medias con estas tres líneas escritas vale más que lo contrario,
-porque lo que se discute en el directo es dónde te chocaste.
+1. **Aparecieron 7 trazas distintas** (`docker compose logs observability | grep "Trace ID" | sort -u | wc -l`), las mismas que las 7 peticiones que hice con `curl` (no desde el navegador): la raíz, 2 registros, 2 altas de tarea, 1 cambio de estado y 1 listado. La más lenta fue `POST /api/v1/auth/signup`, con **251,7 ms** en el tramo de servidor y solo 20,3 ms sumando sus tres consultas SQL: unos 231 ms se gastan fuera de la base de datos (supongo que es el hash de la contraseña, pero la traza no tiene un tramo que lo demuestre). Entre las de `/api/v1/tasks`, la más lenta fue la primera `POST /api/v1/tasks`: **151,2 ms** de servidor y 13,9 ms en sus 5 consultas, es decir, unos 137 ms fuera de la base de datos; la segunda `POST /api/v1/tasks` tardó 29,8 ms, así que sospecho del primer uso tras arrancar (no lo comprobé repitiéndolo en frío).
 
-Escribe **una sola línea por punto**, con tus palabras y con lo que mediste, no con lo que suponías.
+2. **Llegaron a la primera, sin tener que depurar nada**: instalé el paquete con `node ace add @adonisjs/otel` (la importación `import '../otel.js'` quedó como primera línea de `bin/server.ts`), cambié el `APP_NAME=adonisjs_app` que pone el instalador por `flowsync-api` y puse `APP_NAME`, `APP_VERSION` y `APP_ENV` en `backend/.env`, `.env.example`, `.env.test` y en el bloque `env:` de `openapi.yml` (`APP_ENV` solo admite `development`, `staging` o `production`, no `test`, así que `.env.test` lleva `development`), `OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318` en `backend/.env` (y en el ejemplo), y el servicio `observability` en `compose.yaml` con su configuración en `observability/otel-collector.yaml`. Los tropiezos no fueron de las trazas: el DNS de Docker Desktop falló al bajar la imagen del recolector (reintentando funcionó) y mi `printf` pegó la línea del endpoint al final de `.env` sin salto de línea (lo vi al releerlo).
 
-## 1. Las filas que cambian y la rama
-
-Cuántas filas cambian de valor en tu cambio de esquema, medido con una consulta, y en qué rama del
-árbol de reversibilidad cae. Si tu migración no toca datos, dilo tal cual: también es una respuesta.
-
--
-
-## 2. Lo que la batería de pruebas no podía ver
-
-Una cosa que la batería de pruebas no podía ver. Si no encontraste ninguna, escribe qué buscaste y dónde.
-
--
-
-## 3. Tu duda
-
-De qué dudaste, o qué no pudiste comprobar.
-
--
+3. **El presupuesto de error es de 200 peticiones** (1 % de 20.000 en 28 días, unas 7 al día). No sé si es mucho o poco porque 20.000 es un volumen supuesto, no medido, y el presupuesto crece o se encoge con el tráfico real; con ese volumen (unas 30 peticiones por hora) un fallo de cada 100 me parece un margen cómodo para una aplicación de tareas, y lo que más me preocupa es otra cosa: con tan pocas peticiones por hora, una alerta de ventana corta saltaría por una sola petición lenta, por eso la definí a 6 horas. Además, el SLO no se puede medir todavía: el exportador `debug` solo escribe las trazas en un registro y no guarda ni agrega nada.

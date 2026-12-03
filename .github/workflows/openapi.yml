@@ -39,6 +39,12 @@ jobs:
       APP_KEY: clave-de-ci-sin-valor-secreto
       APP_URL: http://127.0.0.1:3333
       SESSION_DRIVER: memory
+      # `start/env.ts` también valida estas tres desde que el backend está
+      # instrumentado con OpenTelemetry. Sin ellas el arranque falla y esta
+      # comprobación sale en rojo. Tampoco son secretos.
+      APP_NAME: flowsync-api
+      APP_VERSION: 0.0.1
+      APP_ENV: development
     steps:
       - uses: actions/checkout@v7
 
