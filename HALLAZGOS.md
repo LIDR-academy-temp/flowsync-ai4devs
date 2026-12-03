@@ -1,26 +1,3 @@
-# Hallazgos
-
-Aquí van **las tres líneas** del ejercicio, una por cada punto de abajo. Es lo único que hay que
-traer hecho: un cambio de motor a medias con estas tres líneas escritas vale más que lo contrario,
-porque lo que se discute en el directo es dónde te chocaste.
-
-Escribe **una sola línea por punto**, con tus palabras y con lo que mediste, no con lo que suponías.
-
-## 1. Las filas que cambian y la rama
-
-Cuántas filas cambian de valor en tu cambio de esquema, medido con una consulta, y en qué rama del
-árbol de reversibilidad cae. Si tu migración no toca datos, dilo tal cual: también es una respuesta.
-
--
-
-## 2. Lo que la batería de pruebas no podía ver
-
-Una cosa que la batería de pruebas no podía ver. Si no encontraste ninguna, escribe qué buscaste y dónde.
-
--
-
-## 3. Tu duda
-
-De qué dudaste, o qué no pudiste comprobar.
-
--
+1. Los commits y las líneas bajarían si somos más efectivos (menos correcciones) y reutilizamos código; eso sería una buena noticia si se mantiene la calidad del producto, que es mi objetivo principal. En este repositorio, el 39,6 % de las líneas añadidas son de tres archivos package-lock.json que genera npm, así que la cifra no mide calidad.
+2. Por fecha de autor, sobrevive el 79,7 % de las líneas escritas hasta el 31/07/2026 (1.671 de 2.096) y el 88,8 % de las escritas hasta el 31/08/2026 (3.676 de 4.139). Lo que la invalida es que julio baja a 53,0 % con solo usar la fecha de commit, y que dos commits son el 98 % del corte de julio por fecha de autor: se registra, pero con tan pocos commits no se puede concluir. Mantendría la fecha de autor, con una holgura que disminuya cuando haya más mediciones que la confirmen.
+3. La decisión sin ninguna pieza es D, el consumo. De 83 piezas, 53 solo recomiendan; haremos una revisión para confirmar la utilidad, cuáles serán obligatorias y cuáles serán eliminadas.
