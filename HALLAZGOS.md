@@ -8,19 +8,20 @@ Escribe **una sola línea por punto**, con tus palabras y con lo que mediste, no
 
 ## 1. Las filas que cambian y la rama
 
-Cuántas filas cambian de valor en tu cambio de esquema, medido con una consulta, y en qué rama del
-árbol de reversibilidad cae. Si tu migración no toca datos, dilo tal cual: también es una respuesta.
+Qué tendría que pasar para que bajaran los commits y las líneas por mes, y si alguna de esas causas sería una buena noticia.
 
--
+> Si el proyecto dejara de recibir trabajo(terminar las sesiones del curso o abandolar las ramas),para bajar los commits integrar los cambios en un solo commmit al hacer squash del PR, o dejar de versionarse los artefactos generados y se commitean como .adonisjs/, los artefactos de OpenSpec. Entrar en fase de mantenimiento haciendo cambios pequeños y bien acotados, es decir al estar maduro el proyecto.
 
-## 2. Lo que la batería de pruebas no podía ver
+## 2. La proporción de supervivencia que obtuviste en las dos fechas y qué la invalidaría como medida.
 
-Una cosa que la batería de pruebas no podía ver. Si no encontraste ninguna, escribe qué buscaste y dónde.
+> 2026-07-31 supervivencia 79.72%, 2026-08-31 supervivencia 8.81%.
+> Invalidaria:
+- Las invalidaria si el codigo no lo escribio el equipo como por ejemplo la infrastructura,  backend/database/schema.ts se regenera desde las migraciones y frontend/src/components/ui/* lo escribe el CLI de shadcn. Al regenerarlos, se borran y se crean líneas sin que nadie las haya tocado. Por ejemplo, b162522 añadió 12 líneas a schema.ts y hoy no queda ninguna.
+- La fecha del autor que puede manipular o reescribir(rebases).
+- Que solo cubre HEAD de esta rama de trabajo, no mide lo que hay en main ni lo desplegado, y deja fuera los cambios sin commit.
 
--
 
-## 3. Tu duda
+## 3. Cuál de las cuatro decisiones no tenía ninguna pieza que la respondiera y cuántas de las piezas que encontraste solo recomiendan.
 
-De qué dudaste, o qué no pudiste comprobar.
+> La pieza D - cuanto consumo tiene cada equipo, en la tabla esta sin ninguna pieza.
 
--
