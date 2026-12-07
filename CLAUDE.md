@@ -155,6 +155,18 @@ Organización de `src/`:
 
 La URL de la API sale de `VITE_API_URL` (ver `frontend/.env.example`); por defecto `http://localhost:3333`.
 
+### De dónde sale una pieza de interfaz nueva
+
+Se busca en este orden y se para en el primer sitio que la tenga:
+
+1. **Lo que ya hay en `src/components/`.** Si una pieza propia hace casi lo mismo, se amplía con una prop antes de escribir otra parecida.
+2. **shadcn/ui.** Si el catálogo la tiene (barra de progreso, diálogo, select, badge…), se trae con `npx shadcn@latest add <componente>` desde `frontend/` y se usa tal cual; `src/components/ui/` no se edita a mano. Los iconos, de `lucide-react` (`iconLibrary` en `components.json`).
+3. **Un componente propio en `src/components/`**, solo si ni lo uno ni lo otro sirve, y montado sobre las piezas de `ui/` en vez de sobre `div`s sueltos. Se dice en el commit por qué no valía shadcn.
+
+En los tres casos el color sale de los tokens de `src/index.css` (`bg-primary`, `text-muted-foreground`, `var(--…)`), nunca de un valor a pelo ni de la paleta fija de Tailwind; si falta un token, se añade allí. El hook `PostToolUse` `.claude/hooks/color-a-pelo.sh` avisa (no bloquea) cuando se escribe uno en `src/`.
+
+**Por qué.** Una pieza hecha a mano que shadcn ya trae pierde la accesibilidad y el tema oscuro que el generado da resueltos, y no se actualiza con el resto. La barra de progreso de la pantalla de tareas (`src/components/task-progress.tsx`) se escribió a mano habiendo `progress` en shadcn: es el caso que esta regla evita.
+
 ## Reglas de proceso
 - Convenciones de base de datos (única fuente, no se copian aquí): @docs/convenciones/base-de-datos.md
 - Cualquier tarea de backend se hace con la skill `backend-feature` (`.claude/skills/backend-feature/SKILL.md`), sin que nadie tenga que pedirlo: plan por capas y parada para aprobarlo, tests de contrato con el subagente `test-writer`, rojo, tests congelados por su `shasum`, implementación con el subagente `implementer` hasta el verde, y cierre con `dbhub`, `openapi:check` y Postman.
