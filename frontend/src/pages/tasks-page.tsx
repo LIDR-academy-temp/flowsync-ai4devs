@@ -7,6 +7,7 @@ import { useAuth } from '@/auth/use-auth'
 import { useAuthForm } from '@/auth/use-auth-form'
 import { TaskItem } from '@/components/task-item'
 import { TaskFilter } from '@/components/task-filter'
+import { TaskProgress } from '@/components/task-progress'
 import { FieldError } from '@/components/field-error'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -293,6 +294,11 @@ export function TasksPage() {
             <AlertDescription>{notice}</AlertDescription>
           </Alert>
         )}
+
+        {/* Sobre `tasks` y no sobre `visibleTasks`: lo que se cierra sale de la
+            vista, pero sigue contando como avance. Va fuera de la lista para
+            no desaparecer justo al cerrar la última, cuando llega al 100 %. */}
+        {tasks && !invalidFilter && <TaskProgress tasks={tasks} />}
 
         {visibleTasks === undefined ? (
           <div
