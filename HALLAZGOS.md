@@ -1,26 +1,15 @@
 # Hallazgos
-
-Aquí van **las tres líneas** del ejercicio, una por cada punto de abajo. Es lo único que hay que
-traer hecho: un cambio de motor a medias con estas tres líneas escritas vale más que lo contrario,
-porque lo que se discute en el directo es dónde te chocaste.
-
-Escribe **una sola línea por punto**, con tus palabras y con lo que mediste, no con lo que suponías.
-
 ## 1. Las filas que cambian y la rama
 
-Cuántas filas cambian de valor en tu cambio de esquema, medido con una consulta, y en qué rama del
-árbol de reversibilidad cae. Si tu migración no toca datos, dilo tal cual: también es una respuesta.
-
+0 filas. No hay migración ni cambio de esquema, así que no cae en ninguna rama.
 -
 
 ## 2. Lo que la batería de pruebas no podía ver
 
-Una cosa que la batería de pruebas no podía ver. Si no encontraste ninguna, escribe qué buscaste y dónde.
-
+La barra de progreso entera. El frontend no tiene runner de tests, así que ninguna prueba ve si el porcentaje es correcto ni el bg-blue-600 escrito a pelo.
 -
 
 ## 3. Tu duda
 
-De qué dudaste, o qué no pudiste comprobar.
-
+Al momento de implementar la barra de progreso, esta cuando se marca una tarea por hecho, carga pero se queda en un loop, hay que darle un refresh a la página para que cargue correctamente.
 -

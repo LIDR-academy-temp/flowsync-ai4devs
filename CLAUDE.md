@@ -153,6 +153,16 @@ Organización de `src/`:
 - `routes/` — `app-routes.tsx` más los guards `protected-route.tsx` y `public-only-route.tsx`.
 - `pages/`, `components/` — pantallas y componentes propios.
 
+### De dónde sale una pieza de interfaz nueva
+
+Antes de dibujar una pieza (barra, diálogo, insignia, menú, pestañas…), se busca en este orden y se usa la primera que exista:
+
+1. **Una que ya esté en el proyecto**: `src/components/ui/` o los componentes propios de `src/components/`.
+2. **La de shadcn/ui**: si el catálogo la tiene (`Progress`, `Badge`, `Dialog`, `Tabs`…), se trae con `npx shadcn@latest add <componente>` y se usa tal cual. Entra en `src/components/ui/` solo por esa vía: ahí no se escribe a mano ni se edita lo generado.
+3. **Solo si shadcn no la tiene**, una propia en `src/components/` (nunca en `ui/`), compuesta con las piezas de `ui/` que sirvan y no con `div` y estilos sueltos que repitan una que ya existe.
+
+Una pieza propia que existe porque shadcn no la tenía lo dice en un comentario arriba del componente, y el commit o el PR nombra qué se buscó. El color sale siempre de los tokens de `src/index.css` (`bg-primary`, `text-muted-foreground`…); si falta uno, se añade ahí (en `:root` y en `.dark`) y se usa por su nombre. El hook `PostToolUse` `.claude/hooks/colores-con-nombre.sh` avisa, sin bloquear, cuando se escribe un color a pelo en `src/` fuera de `index.css`; el origen de la pieza no lo puede comprobar ningún script, y por eso es esta regla.
+
 La URL de la API sale de `VITE_API_URL` (ver `frontend/.env.example`); por defecto `http://localhost:3333`.
 
 ## Reglas de proceso
