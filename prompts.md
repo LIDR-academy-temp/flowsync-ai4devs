@@ -1,35 +1,50 @@
 # Prompts
 
-Aquí van **todos los prompts que lanzaste** para hacer el ejercicio, en el orden en que los
-lanzaste, con el modelo y la herramienta de cada uno.
-
-Esto no es papeleo. Lo que se revisa es **cómo pediste las cosas**, no solo lo que salió: un
-resultado flojo con un prompt bueno y un resultado flojo con un prompt vago necesitan feedback
-distinto, y sin este archivo no se distinguen.
-
-## Cómo rellenarlo
-
-- Un apartado `## Prompt N` por cada prompt.
-- **Pega el prompt tal cual lo lanzaste**, dentro del bloque de código, aunque ocupe diez líneas
-  y aunque tenga faltas. No lo reescribas para que quede bien: el que arreglaste mentalmente
-  después no es el que lanzaste.
-- Incluye también los que **no funcionaron**. Suelen ser los más útiles de leer.
-- `Modelo` y `Herramienta` en todos. Si cambiaste de una a otra a mitad, se nota aquí.
-
-Borra el ejemplo de abajo cuando escribas el primero.
-
 ---
 
 ## Prompt 1
 
-**Modelo:** Opus 1M xHigh
+**Modelo:** Opus 5.5
 **Herramienta:** Claude Code
 
 ```
-Este es el ejemplo. Bórralo.
+Añade encima del listado de la pantalla de tareas una barra de progreso que muestre qué parte de las tareas que se están viendo está en done.
 
-El prompt va aquí dentro, entero y con sus saltos de línea,
-para que se sepa dónde empieza y dónde acaba.
 ```
 
-**Qué salió:** (opcional, una línea) funcionó a la primera / tuve que insistir / me inventó una ruta que no existe.
+**Qué salió:** Ejecuto a la primera iteración la creación de la barra, identifiqué que al momento de marchar una tarea como "Hecho", se quedó cargando como en un ciclo infinito, después de darle refresh a la página, cargó correctamente con la tarea marcada en Done.
+
+---
+
+## Prompt 2
+
+**Modelo:** Opus 5.5
+**Herramienta:** Claude Code
+
+```
+  Un hook que avise cuando se escriba un color a pelo en frontend/src/. Vive en .claude/hooks/, se registra en .claude/settings.json, y tienes un modelo ya escrito al lado: .claude/hooks/migracion-con-vuelta.sh, que hace exactamente esta forma de trabajo sobre otra cosa. Avisa, no bloquea, y frontend/src/index.css queda fuera, porque es la capa donde el valor literal sí se escribe.
+
+  Una regla en el CLAUDE.md del repositorio que diga de dónde sale una pieza de interfaz nueva. Eso un script no lo puede comprobar, y por eso va escrito donde el agente lo lee en vez de en un guardarraíl.
+```
+
+**Qué salió:** Creo las dos piezas a la primera iteración.
+
+---
+
+## Prompt 3
+
+**Modelo:** Opus 5.5
+**Herramienta:** Claude Code
+
+```
+Cambia el color de tu barra por un azul escrito a pelo.
+```
+
+**Qué salió:** Cambio el color.
+  El hook avisó y no bloqueó, como debía. Al guardar el cambio saltó colores-con-nombre.sh con el aviso «1 color(es) a pelo … bg-blue-600» y la edición se aplicó igual. El color a pelo está justificado porque lo has pedido expresamente.
+
+  Dio un falso positivo. También cambié el comentario del componente, que decía «solo usa tokens», para que dijera la verdad, y el hook volvió a saltar. Esta vez el bg-blue-600 estaba dentro del comentario. El hook no distingue código de comentarios.
+
+  El recuento pasa de 0 a 1 clase de paleta cruda en código propio.
+  
+---
