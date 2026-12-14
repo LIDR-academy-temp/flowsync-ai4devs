@@ -271,10 +271,17 @@ image-stop: ## Para y retira el contenedor de la imagen
 # todos los workflows; la imagen trae shellcheck, así que también revisa los
 # `run:`. Es el MISMO comando en tu máquina, en el trabajo `lint-workflows` de
 # ci.yml y en el hook .claude/hooks/workflow-valido.sh.
+#
+# --user con el uid:gid de quien lo lanza: la imagen corre como `guest` (uid
+# 405), y si el clon es 700 (lo normal con un umask restrictivo) ese usuario no
+# puede ni hacer stat de /repo/.git ni de /repo/.github/workflows, y actionlint
+# responde «no project was found» sin validar nada. Con el uid del dueño lee lo
+# mismo que tú, sin abrir permisos del repositorio; en el runner de GitHub da
+# igual, porque ahí el clon es legible por todos.
 ACTIONLINT_IMAGE := rhysd/actionlint:1.7.12
 
 ci-lint: ## Valida los workflows de .github/workflows con actionlint (en Docker, sin instalarlo)
-	@docker run --rm -v "$(CURDIR)":/repo:ro --workdir /repo $(ACTIONLINT_IMAGE) -color
+	@docker run --rm --user "$$(id -u):$$(id -g)" -v "$(CURDIR)":/repo:ro --workdir /repo $(ACTIONLINT_IMAGE) -color
 
 # ---------------------------------------------------------------------------
 # clean
