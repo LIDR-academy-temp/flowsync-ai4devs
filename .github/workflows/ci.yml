@@ -1,0 +1,344 @@
+# CI de FlowSync: cinco trabajos, cada uno responde a UNA pregunta y a ninguna más.
+#
+#   test            ¿la suite del backend pasa en una máquina limpia?
+#   image           ¿la imagen de la API se puede fabricar desde cero?
+#   lint-workflows  ¿los propios archivos del pipeline son válidos?
+#   infra-plan      ¿qué cambiaría en Railway si este PR se fusiona?
+#   infra-apply     aplica el plan fijado de un PR ya fusionado.
+#
+# Los tres primeros corren en paralelo (no dependen unos de otros) y no tienen
+# filtro de rutas: cualquier cambio puede romper cualquiera de los tres. Los dos
+# de infraestructura miran ellos mismos si el PR toca `.railway/**` (ver abajo),
+# y así el archivo tiene exactamente cinco trabajos.
+#
+# Vive al lado de `openapi.yml`, `revisor.yml` y `chromatic.yml` y no los
+# sustituye: cada uno responde a su propia pregunta.
+#
+# Las acciones de terceros van fijadas a su SHA de commit completo, resuelto por
+# red con `gh api repos/<owner>/<repo>/git/ref/tags/<tag>` (los tres tags son
+# ligeros y apuntan directamente a un commit). La etiqueta va en el comentario.
+name: CI
+
+# `push` a cualquier rama y `pull_request`. Al PR se le añade `closed` porque
+# `infra-apply` corre sobre el PR fusionado; los demás trabajos se saltan en ese
+# evento (el push del merge a la rama base ya los dispara).
+# No se usa `pull_request_target`: en `pull_request` un PR desde un fork no
+# recibe secretos ni un token con escritura, y nada de aquí ejecuta código de un
+# fork con credenciales.
+on:
+  push:
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+
+# Nada por defecto: cada trabajo declara lo mínimo que necesita.
+permissions: {}
+
+# Si llega otro push a la misma rama (o otra actualización del mismo PR), la
+# ejecución anterior ya no interesa y se cancela. El evento `closed` va en un
+# grupo PROPIO por PR y con `cancel-in-progress: false`: ahí corre
+# `infra-apply`, y nada posterior debe poder cancelarlo ni sustituirlo mientras
+# espera. (Un PR fusionado no se reabre, así que ese grupo recibe una sola
+# ejecución que aplique.)
+# No hay un grupo global para los apply: GitHub solo guarda UNA ejecución
+# pendiente por grupo y cancela la anterior pendiente, así que un grupo
+# compartido podría descartar en silencio el apply de otro PR. Dos apply a la
+# vez contra el mismo entorno fallan por el etag (según el README de la acción),
+# que es un fallo visible.
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.event.action == 'closed' && format('cerrado-{0}', github.event.pull_request.number) || github.ref }}
+  cancel-in-progress: ${{ github.event.action != 'closed' }}
+
+jobs:
+  # -------------------------------------------------------------------------
+  # test: ¿la suite del backend pasa en una máquina limpia?
+  #
+  # Ejecuta EXACTAMENTE `make test`, el mismo comando que en local. Esa receta
+  # pasa por `migrate` → `db-up`, que levanta `db` (54410) y `db-test` (54411)
+  # con `docker compose up -d --wait` desde compose.yaml. Por eso aquí NO hay
+  # `services:` de PostgreSQL: un contenedor de servicio publicado en el 54411
+  # chocaría con el `db-test` que levanta el propio Makefile (puerto ocupado), y
+  # además duplicaría la definición de la base en dos sitios. El README del
+  # ejercicio pide un servicio en el 54411; la receta real del Makefile lo hace
+  # innecesario y lo rompería, así que la base la pone compose.yaml.
+  #
+  # Lo que NO afirma: ni el frontend, ni lint, ni typecheck, ni que la imagen
+  # arranque, ni nada contra la base de desarrollo más allá de migrarla.
+  # -------------------------------------------------------------------------
+  test:
+    name: tests del backend (make test)
+    if: github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    env:
+      # Lo que `backend/start/env.ts` exige y no está en `backend/.env.test`,
+      # como en `openapi.yml`. Ninguna es un secreto. OJO: en AdonisJS
+      # `process.env` gana a los ficheros `.env*`, así que aquí NO van
+      # `DB_PORT`, `DB_DATABASE` ni `NODE_ENV`: forzarlos en el trabajo haría
+      # que la migración de desarrollo y la de pruebas apuntaran a la misma
+      # base. Los datos ficticios de cada una salen de su fichero:
+      # `backend/.env` (copiado de `.env.example`: 54410, `flowsync`) y
+      # `backend/.env.test` (54411, `flowsync_test`), los dos con el
+      # usuario y la contraseña de juguete de compose.yaml.
+      TZ: UTC
+      PORT: 3333
+      HOST: 127.0.0.1
+      LOG_LEVEL: warn
+      APP_URL: http://127.0.0.1:3333
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Instalar dependencias del backend
+        working-directory: backend
+        run: npm ci
+
+      # `make migrate` corre `node ace migration:run` SIN NODE_ENV (lee
+      # `backend/.env`) y luego con NODE_ENV=test (lee además `.env.test`), así
+      # que `backend/.env` tiene que existir. Se crea desde el ejemplo, como
+      # `make env`, y la APP_KEY se genera aquí, en tiempo de ejecución: es
+      # aleatoria, de usar y tirar, no está en ningún archivo del repositorio y
+      # desaparece con el runner.
+      - name: Crear backend/.env con una APP_KEY desechable
+        working-directory: backend
+        run: |
+          cp .env.example .env
+          node ace generate:key
+
+      # `tee` deja la salida en el registro Y en un fichero para el resumen.
+      # Con `pipefail`, el código de salida del paso es el de `make test` y no el
+      # de `tee` (que casi siempre es 0).
+      - name: make test
+        id: tests
+        shell: bash
+        run: |
+          set -o pipefail
+          make test 2>&1 | tee "$RUNNER_TEMP/make-test.log"
+
+      # Corre también si los tests fallan (no si se cancela la ejecución).
+      # Distingue «no hay recuento» de «0 tests»: si Japa no llegó a imprimir su
+      # línea `Tests ... (N)` (falló la instalación, la base o el arranque), se
+      # dice que NO hay recuento, no se escribe un cero.
+      - name: Recuento de tests en el resumen
+        if: ${{ !cancelled() }}
+        shell: bash
+        env:
+          RESULTADO: ${{ steps.tests.outcome }}
+        run: |
+          set -uo pipefail
+          log="$RUNNER_TEMP/make-test.log"
+          {
+            echo "## Tests del backend (\`make test\`)"
+            echo
+            echo "Resultado del paso: **${RESULTADO:-no ejecutado}**"
+            echo
+            if [ ! -s "$log" ]; then
+              echo "> ⚠️ **Sin recuento.** \`make test\` no llegó a ejecutarse o no escribió nada. Esto NO significa 0 tests."
+            else
+              limpio=$(sed -E 's/\x1B\[[0-9;]*[A-Za-z]//g' "$log")
+              linea=$(grep -E '^[[:space:]]*Tests[[:space:]]+.*\([0-9]+\)[[:space:]]*$' <<<"$limpio" | tail -n 1 || true)
+              if [ -n "$linea" ]; then
+                # Japa omite las categorías a cero, así que con la línea presente
+                # una categoría ausente es un cero de verdad.
+                cuenta() { grep -oE "[0-9]+ $1" <<<"$linea" | grep -oE '^[0-9]+' || echo 0; }
+                total=$(grep -oE '\([0-9]+\)[[:space:]]*$' <<<"$linea" | tr -dc '0-9')
+                echo "| Total | Pasan | Fallan | Omitidos | Pendientes (todo) |"
+                echo "|---:|---:|---:|---:|---:|"
+                echo "| $total | $(cuenta passed) | $(cuenta failed) | $(cuenta skipped) | $(cuenta todo) |"
+                echo
+                echo "Línea literal de Japa: \`$(sed -E 's/^[[:space:]]+//' <<<"$linea")\`"
+              else
+                echo "> ⚠️ **Sin recuento.** La salida no trae la línea de resumen de Japa (\`Tests ... (N)\`): la suite no llegó a terminar. Esto NO significa 0 tests."
+              fi
+              echo
+              echo "<details><summary>Últimas 80 líneas de la salida real</summary>"
+              echo
+              echo '~~~'
+              tail -n 80 <<<"$limpio"
+              echo '~~~'
+              echo
+              echo "</details>"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  # -------------------------------------------------------------------------
+  # image: ¿el artefacto se puede fabricar desde cero?
+  #
+  # LÍMITE: construir NO prueba que la imagen arranque. Este trabajo solo afirma
+  # que `docker build` termina; no ejecuta el contenedor, no le pasa variables,
+  # no comprueba que responda en el 3333 ni que conecte con una base. Que
+  # arranque se comprueba a mano con `make image-run`. Tampoco publica la
+  # imagen en ningún registro.
+  # -------------------------------------------------------------------------
+  image:
+    name: imagen de la API (make image)
+    if: github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: make image
+        run: make image
+
+  # -------------------------------------------------------------------------
+  # lint-workflows: ¿los propios archivos del pipeline son válidos?
+  #
+  # `make ci-lint`: actionlint 1.7.12 en su imagen oficial de Docker, el mismo
+  # comando que en local. Valida sintaxis, expresiones y los `run:` con
+  # shellcheck; no prueba que un trabajo haga lo que dice su comentario.
+  # -------------------------------------------------------------------------
+  lint-workflows:
+    name: workflows válidos (make ci-lint)
+    if: github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: make ci-lint
+        run: make ci-lint
+
+  # -------------------------------------------------------------------------
+  # infra-plan: ¿qué cambiaría en Railway si este PR se fusiona?
+  #
+  # Solo para un PR ABIERTO o ACTUALIZADO, que venga del propio repositorio (un
+  # fork no recibe RAILWAY_TOKEN) y que vaya contra la rama por defecto (la
+  # única cuyo merge dispara un apply). Ese guard va en el `if:` del trabajo,
+  # ANTES de cualquier paso. Dentro, se pregunta a la API qué archivos toca el
+  # PR; si ninguno está bajo `.railway/`, el checkout y el plan se saltan.
+  #
+  # `railwayapp/config` v1.2.0 con `command: plan` (entradas verificadas en su
+  # action.yml): ejecuta `railway config plan --out railway-plan.json`, sube ese
+  # archivo como artefacto `railway-plan` y comenta el plan en el PR.
+  # Permisos: `pull-requests: write` para el comentario (y para listar los
+  # archivos del PR). Sin `id-token: write`: es opcional y solo cambia la
+  # identidad con la que se publica el comentario.
+  #
+  # Riesgo asumido: `railway config plan` evalúa el archivo de autoría de
+  # `.railway/` del PR con el token en el entorno, y la acción hace `npm ci` en
+  # la raíz si hay `package.json`. Es código del PR con un secreto: por eso solo
+  # corre para PRs internos, y quien puede empujar una rama al repositorio puede
+  # llegar al token.
+  # -------------------------------------------------------------------------
+  infra-plan:
+    name: plan de infraestructura (Railway)
+    if: >-
+      github.event_name == 'pull_request'
+      && github.event.action != 'closed'
+      && github.event.pull_request.head.repo.full_name == github.repository
+      && github.event.pull_request.base.ref == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: ¿El PR toca .railway/?
+        id: rutas
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          # Nombre actual y, en un renombrado, el anterior: sacar un archivo de
+          # `.railway/` también cambia la infraestructura. La API lista como
+          # mucho 3000 archivos por PR.
+          archivos=$(gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR}/files" \
+            --jq '.[] | .filename, (.previous_filename // empty)')
+          if grep -q '^\.railway/' <<<"$archivos"; then toca=true; else toca=false; fi
+          echo "railway=$toca" >> "$GITHUB_OUTPUT"
+          echo "El PR #${PR} toca \`.railway/\`: **$toca**" >> "$GITHUB_STEP_SUMMARY"
+
+      - if: steps.rutas.outputs.railway == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - if: steps.rutas.outputs.railway == 'true'
+        uses: railwayapp/config@9e17d413dbe219f19d62538d9c06b5dbb5e9abf8 # v1.2.0
+        with:
+          command: plan
+          railway-token: ${{ secrets.RAILWAY_TOKEN }}
+
+  # -------------------------------------------------------------------------
+  # infra-apply: aplica el plan fijado de un PR interno YA FUSIONADO.
+  #
+  # Solo en `closed` con `merged == true` (un PR cerrado sin fusionar no aplica
+  # nada), interno y contra la rama por defecto. Mismo guard previo y la misma
+  # detección de rutas que `infra-plan`.
+  #
+  # Qué hace la acción con `command: apply` (leído en su action.yml de v1.2.0):
+  # NO vuelve a planificar. Busca el artefacto `railway-plan` más reciente
+  # subido por una ejecución cuyo `head_sha` es el último commit del PR, lo
+  # descarga y ejecuta `railway config apply --plan railway-plan.json --yes
+  # --confirm-destructive`. Eso es lo que se puede demostrar: aplica el
+  # ÚLTIMO PLAN GENERADO para ese commit. Que ese plan lo haya REVISADO una
+  # persona no lo garantiza la acción ni este workflow: depende de que la rama
+  # por defecto exija revisión antes de fusionar. Que el apply falle si el
+  # entorno o el árbol de `.railway/` cambiaron desde el plan lo afirma el
+  # README de la acción y lo haría la CLI de Railway; aquí no se ha comprobado.
+  # `confirm-destructive` queda en su valor por defecto (`true`): el comentario
+  # del plan marca lo destructivo y el merge cuenta como aprobación.
+  #
+  # Checkout del commit de merge, como indica el README de la acción.
+  # Permisos: `actions: read` para descargar el artefacto del plan y
+  # `pull-requests: read` para listar los archivos del PR.
+  # -------------------------------------------------------------------------
+  infra-apply:
+    name: apply de infraestructura (Railway)
+    if: >-
+      github.event_name == 'pull_request'
+      && github.event.action == 'closed'
+      && github.event.pull_request.merged == true
+      && github.event.pull_request.head.repo.full_name == github.repository
+      && github.event.pull_request.base.ref == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+    steps:
+      - name: ¿El PR fusionado toca .railway/?
+        id: rutas
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          archivos=$(gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR}/files" \
+            --jq '.[] | .filename, (.previous_filename // empty)')
+          if grep -q '^\.railway/' <<<"$archivos"; then toca=true; else toca=false; fi
+          echo "railway=$toca" >> "$GITHUB_OUTPUT"
+          echo "El PR #${PR} fusionado toca \`.railway/\`: **$toca**" >> "$GITHUB_STEP_SUMMARY"
+
+      - if: steps.rutas.outputs.railway == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
+          persist-credentials: false
+
+      - if: steps.rutas.outputs.railway == 'true'
+        uses: railwayapp/config@9e17d413dbe219f19d62538d9c06b5dbb5e9abf8 # v1.2.0
+        with:
+          command: apply
+          railway-token: ${{ secrets.RAILWAY_TOKEN }}
