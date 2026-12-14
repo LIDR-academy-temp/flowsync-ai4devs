@@ -26,7 +26,12 @@ RUN npm ci
 
 COPY . .
 # `node ace build` no arranca la aplicación, así que no necesita ningún .env.
-RUN npm run build
+# COPY conserva los permisos del contexto: si el clon se hizo con umask 077,
+# build/package.json (que el assembler copia tal cual) llega como 600 y el
+# usuario `node` de la etapa final no puede leerlo. Se dejan legibles (no
+# escribibles) para todos; la etapa final los copia con esos permisos.
+RUN npm run build \
+ && chmod -R a+rX build
 
 # --- 2. Ejecución ------------------------------------------------------------
 FROM node:24-alpine AS runtime
