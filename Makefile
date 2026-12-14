@@ -14,7 +14,7 @@ BACKEND  := backend
 FRONTEND := frontend
 
 .DEFAULT_GOAL := help
-.PHONY: test-unit test-e2e ui test-ui test-web hooks help setup start install env db-up db-down migrate seed db-readonly copia-produccion test clean
+.PHONY: test-unit test-e2e ui test-ui test-web hooks help setup start install env db-up db-down migrate seed db-readonly copia-produccion test clean image image-run image-stop
 
 # La ayuda se genera a partir de los comentarios `## ...` de cada target, para
 # que no haya un segundo listado que mantener a mano y que pueda divergir.
@@ -195,6 +195,71 @@ start: db-up ## Levanta las bases, el backend y el frontend
 	( cd $(FRONTEND) && npm run dev; \
 	  echo ""; echo "⚠️  El frontend se ha parado. Cerrando el backend."; kill -INT 0 ) & \
 	wait
+
+# ---------------------------------------------------------------------------
+# imagen de la API (backend/Dockerfile)
+# ---------------------------------------------------------------------------
+
+IMAGE           := flowsync-api:local
+IMAGE_CONTAINER := flowsync-api-local
+# Puerto del host; dentro del contenedor la API escucha siempre en el 3333.
+# Por defecto 3334 para poder tenerla a la vez que `make start` (3333).
+IMAGE_PORT      ?= 3334
+
+image: ## Construye la imagen de la API (flowsync-api:local)
+	@echo "🐳 Construyendo $(IMAGE) desde $(BACKEND)/Dockerfile..."
+	@docker build -t $(IMAGE) $(BACKEND)
+
+# La configuración llega en tiempo de ejecución: backend/.env como env-file y,
+# encima (los -e pisan al env-file), solo lo que cambia por estar en un contenedor:
+#   - HOST=0.0.0.0 y PORT=3333: escuchar en la interfaz del contenedor, en el
+#     puerto que expone la imagen.
+#   - APP_URL: la URL por la que se la ve desde el host.
+#   - DB_HOST=host.docker.internal: la base corre en el host. DB_PORT NO se pisa:
+#     sale del env-file, así que basta otro .env para apuntar a una base aislada.
+#   - NODE_ENV=production: el .env de desarrollo dice `development`, y en ese modo
+#     el manejador de errores carga `youch`, que es dependencia de desarrollo y
+#     la imagen no lleva.
+#
+# Red, sin abrir nada hacia fuera:
+#   - La API se publica solo en loopback (127.0.0.1:IMAGE_PORT).
+#   - `--add-host ...:host-gateway` da nombre al host dentro del contenedor (en
+#     Docker Desktop ya existe; en Docker Engine sobre Linux/WSL hay que pedirlo).
+#     Ese nombre apunta a la pasarela del puente de Docker (172.17.0.1), no a
+#     127.0.0.1 del host: con Docker Engine, una base publicada solo en
+#     127.0.0.1 (como `db` en compose.yaml) NO se alcanza desde el contenedor.
+#     Para alcanzarla sin exponerla a la red hay que publicarla también en esa
+#     pasarela (p. ej. `172.17.0.1:54410:5432`), nunca en 0.0.0.0.
+image-run: ## Arranca la imagen con backend/.env, solo en loopback (IMAGE_PORT, por defecto 3334)
+	@if [ ! -f $(BACKEND)/.env ]; then \
+		echo "❌ Falta $(BACKEND)/.env. Ejecuta primero: make setup"; exit 1; \
+	fi
+	@if docker container inspect $(IMAGE_CONTAINER) >/dev/null 2>&1; then \
+		echo "❌ El contenedor $(IMAGE_CONTAINER) ya existe. Páralo con: make image-stop"; exit 1; \
+	fi
+	@echo "🐳 Arrancando $(IMAGE_CONTAINER) en http://localhost:$(IMAGE_PORT)..."
+	@docker run -d --name $(IMAGE_CONTAINER) \
+		-p 127.0.0.1:$(IMAGE_PORT):3333 \
+		--add-host=host.docker.internal:host-gateway \
+		--env-file $(BACKEND)/.env \
+		-e HOST=0.0.0.0 \
+		-e PORT=3333 \
+		-e NODE_ENV=production \
+		-e DB_HOST=host.docker.internal \
+		-e APP_URL=http://localhost:$(IMAGE_PORT) \
+		$(IMAGE) >/dev/null
+	@sleep 2
+	@curl -s http://localhost:$(IMAGE_PORT)/ && echo "" || { \
+		echo "❌ La API no responde en http://localhost:$(IMAGE_PORT)/. Mira: docker logs $(IMAGE_CONTAINER)"; exit 1; \
+	}
+
+image-stop: ## Para y retira el contenedor de la imagen
+	@if docker container inspect $(IMAGE_CONTAINER) >/dev/null 2>&1; then \
+		docker stop $(IMAGE_CONTAINER) >/dev/null && docker rm $(IMAGE_CONTAINER) >/dev/null; \
+		echo "🛑 $(IMAGE_CONTAINER) parado y retirado."; \
+	else \
+		echo "ℹ️  No hay ningún contenedor $(IMAGE_CONTAINER)."; \
+	fi
 
 # ---------------------------------------------------------------------------
 # clean

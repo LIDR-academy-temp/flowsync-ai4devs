@@ -1,0 +1,18 @@
+# Contexto de `docker build` para la imagen de la API (ver Dockerfile).
+
+# Dependencias y artefactos: la imagen los genera dentro.
+node_modules
+**/node_modules
+build
+tmp
+
+# Ningún .env entra en la imagen, ni siquiera el de ejemplo: la configuración
+# llega al arrancar el contenedor.
+.env
+.env.*
+**/.env
+**/.env.*
+
+# Ruido local
+npm-debug.log*
+.DS_Store
