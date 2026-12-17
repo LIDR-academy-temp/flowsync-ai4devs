@@ -32,3 +32,18 @@ Instrumentá el backend (/backend) con el paquete oficial y añadí a compose.ya
 El nombre del servicio importa: docker compose up -d observability es lo que lo levanta solo a él, sin tocar las bases de datos.
 Guarda cada prompt en prompts.md, en la raíz. Toma el ejemplo para tomar el formato y reemplaza el ejemplo con el primer prompt
 ```
+
+## Prompt 2
+
+**Modelo:** Opus 5.5
+**Herramienta:** Claude Code
+
+```
+Escribí el objetivo de nivel de servicio (SLO) en docs/slo/api.md. Debe tener los siguientes puntos:
+    •    el indicador escrito como fracción, con numerador y denominador, a partir de lo que la instrumentación ya guardada de cada petición: su ruta, su código de respuesta y su duración;
+    •    el objetivo con su ventana;
+    •    el presupuesto en peticiones, con el volumen supuesto escrito como supuesto que se sustituye por el real;
+    •    una única alerta, escrita como síntoma que nota quien usa el producto y no como causa interna: se avisa cuando el ritmo al que se gasta el presupuesto lo agotaría antes de cerrar la ventana.
+
+La búsqueda de tareas por parecido debe quedar afuera en esta oportunidad 
+```
