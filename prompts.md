@@ -22,14 +22,13 @@ Borra el ejemplo de abajo cuando escribas el primero.
 
 ## Prompt 1
 
-**Modelo:** Opus 1M xHigh
+**Modelo:** Opus 5.5
 **Herramienta:** Claude Code
 
 ```
-Este es el ejemplo. Bórralo.
-
-El prompt va aquí dentro, entero y con sus saltos de línea,
-para que se sepa dónde empieza y dónde acaba.
+Instrumentá el backend (/backend) con el paquete oficial y añadí a compose.yaml un servicio llamado observability con la imagen grafana/otel-lgtm, con l la siguiente distribución de puertos:
+-  publicando el 3000 (la interfaz), 
+-  el 4317 y el 4318 (la recepción). 
+El nombre del servicio importa: docker compose up -d observability es lo que lo levanta solo a él, sin tocar las bases de datos.
+Guarda cada prompt en prompts.md, en la raíz. Toma el ejemplo para tomar el formato y reemplaza el ejemplo con el primer prompt
 ```
-
-**Qué salió:** (opcional, una línea) funcionó a la primera / tuve que insistir / me inventó una ruta que no existe.
