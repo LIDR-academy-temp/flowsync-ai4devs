@@ -6,21 +6,20 @@ porque lo que se discute en el directo es dónde te chocaste.
 
 Escribe **una sola línea por punto**, con tus palabras y con lo que mediste, no con lo que suponías.
 
-## 1. Las filas que cambian y la rama
+## 1. Cuántas trazas aparecieron y qué tramo se llevó el tiempo en la más lenta
 
-Cuántas filas cambian de valor en tu cambio de esquema, medido con una consulta, y en qué rama del
-árbol de reversibilidad cae. Si tu migración no toca datos, dilo tal cual: también es una respuesta.
-
--
-
-## 2. Lo que la batería de pruebas no podía ver
-
-Una cosa que la batería de pruebas no podía ver. Si no encontraste ninguna, escribe qué buscaste y dónde.
+Aparecieron 18 trazas: cree 4 tareas. Actualicé 1 a "doing" y una a "done". Sumo el registro.
 
 -
 
-## 3. Tu duda
+## 2. Qué cambiaste para que llegaran
 
-De qué dudaste, o qué no pudiste comprobar.
+Llegaron a la primera. No tuve que cambiar nada. Corrí el agente, luego cerré la aplicación y la volví a levantar (make start) para que tomara los cambios. Luego me registré, creé 4 tareas, modifiqué 2. Así se generaron las 18 trazas.
+
+-
+
+## 3. Cuánto presupuesto de error te salió, en peticiones
+
+El 1%, pero considerando el supuesto de volumen de 100.000 peticiones cada 28 días. Sale de la escala de RNF-5 (10 personas a la vez): 10 personas × 500 peticiones por día laborable × 20 días laborables. Daría un presupuesto de 1000, que me parece aceptable si es que el tablero se usa continuamente. El problama que veo es que puede llegarse rápido si, por ejemplo, hay un problema en el login o en la base y todos acceden a la vez y de manera continua, por lo que se agotaría rápido ese 1%
 
 -
