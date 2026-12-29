@@ -1,6 +1,6 @@
 # FlowSync — atajos de desarrollo.
 #
-# Requisitos: Node.js + npm y GNU Make.
+# Requisitos: Node.js + npm, GNU Make y Docker con Compose.
 #   - macOS:        make viene con las Command Line Tools de Xcode.
 #   - Linux / WSL:  sudo apt install make   (o el equivalente de tu distro)
 #
@@ -12,9 +12,14 @@ SHELL := /bin/bash
 
 BACKEND  := backend
 FRONTEND := frontend
+COMPOSE  := docker compose
+
+# `process.env` gana a los ficheros `.env*`: una variable `DB_*` exportada en la
+# terminal podría mandar las pruebas a la base de desarrollo. Se quitan aquí.
+SIN_DB_HEREDADA := env -u DB_HOST -u DB_PORT -u DB_USER -u DB_PASSWORD -u DB_DATABASE
 
 .DEFAULT_GOAL := help
-.PHONY: help setup start install env migrate clean
+.PHONY: help setup start install env db-up db-down migrate migrate-test migrate-all test clean
 
 # La ayuda se genera a partir de los comentarios `## ...` de cada target, para
 # que no haya un segundo listado que mantener a mano y que pueda divergir.
@@ -22,7 +27,7 @@ help: ## Muestra esta ayuda
 	@echo "FlowSync — targets disponibles:"
 	@echo ""
 	@grep -E '^[a-zA-Z_-]+:.*## ' $(MAKEFILE_LIST) \
-		| awk 'BEGIN { FS = ":.*## " }; { printf "  make %-8s %s\n", $$1, $$2 }'
+		| awk 'BEGIN { FS = ":.*## " }; { printf "  make %-13s %s\n", $$1, $$2 }'
 	@echo ""
 
 # ---------------------------------------------------------------------------
@@ -48,6 +53,12 @@ env:
 	else \
 		echo "📝 $(BACKEND)/.env ya existe, no se toca."; \
 	fi
+	@if [ -n "$$(tail -c1 $(BACKEND)/.env)" ]; then echo >> $(BACKEND)/.env; fi
+	@grep -E '^DB_[A-Z]+=' $(BACKEND)/.env.example | while IFS= read -r linea; do \
+		grep -q "^$${linea%%=*}=" $(BACKEND)/.env || { \
+			echo "$$linea" >> $(BACKEND)/.env; \
+			echo "➕ Añadida $${linea%%=*} a $(BACKEND)/.env"; }; \
+	done
 	@if [ ! -f $(FRONTEND)/.env ]; then \
 		echo "📝 Creando $(FRONTEND)/.env desde .env.example..."; \
 		cp $(FRONTEND)/.env.example $(FRONTEND)/.env; \
@@ -61,9 +72,33 @@ env:
 		cd $(BACKEND) && node ace generate:key; \
 	fi
 
-migrate:
-	@echo "🗃️  Ejecutando migraciones..."
-	@cd $(BACKEND) && node ace migration:run
+# ---------------------------------------------------------------------------
+# bases de datos y pruebas
+# ---------------------------------------------------------------------------
+
+# `--wait` no devuelve el control hasta que la comprobación de salud pasa.
+db-up: ## Levanta db y db-test y espera a que estén sanas
+	@$(COMPOSE) up -d --wait db db-test
+
+db-down: ## Para las dos bases (db conserva sus datos; db-test no)
+	@$(COMPOSE) down
+
+migrate: ## Migra la base de desarrollo (db) y regenera schema.ts
+	@$(COMPOSE) up -d --wait db
+	@echo "🗃️  Ejecutando migraciones en db..."
+	@cd $(BACKEND) && $(SIN_DB_HEREDADA) NODE_ENV=development node ace migration:run
+
+# Sin regenerar el esquema: `schema.ts` sale de la base de desarrollo.
+migrate-test: ## Migra la base de pruebas (db-test)
+	@$(COMPOSE) up -d --wait db-test
+	@echo "🗃️  Ejecutando migraciones en db-test..."
+	@cd $(BACKEND) && $(SIN_DB_HEREDADA) NODE_ENV=test node ace migration:run --no-schema-generate
+
+migrate-all: migrate migrate-test ## Migra las dos bases
+
+# db-test nace vacía en cada arranque, así que antes de probar siempre se migra.
+test: migrate-test ## Corre las pruebas del backend contra db-test
+	@cd $(BACKEND) && $(SIN_DB_HEREDADA) npm test
 
 # ---------------------------------------------------------------------------
 # start
@@ -98,6 +133,7 @@ start: ## Levanta backend y frontend a la vez
 	@if [ ! -f $(BACKEND)/.env ]; then \
 		echo "❌ Falta $(BACKEND)/.env. Ejecuta primero: make setup"; exit 1; \
 	fi
+	@$(COMPOSE) up -d --wait db
 	@echo "🚀 Arrancando backend (http://localhost:3333) y frontend (http://localhost:5173)..."
 	@echo "   Ctrl-C para parar los dos. Si uno se cae, el otro se cierra también."
 	@echo ""
@@ -112,7 +148,7 @@ start: ## Levanta backend y frontend a la vez
 # clean
 # ---------------------------------------------------------------------------
 
-clean: ## Borra node_modules y la base de datos SQLite
+clean: ## Borra node_modules y la SQLite antigua (no toca los datos de PostgreSQL)
 	@echo "🧹 Limpiando..."
 	@rm -rf $(BACKEND)/node_modules $(FRONTEND)/node_modules
 	@rm -f $(BACKEND)/tmp/db.sqlite3 $(BACKEND)/tmp/db.sqlite3-wal $(BACKEND)/tmp/db.sqlite3-shm

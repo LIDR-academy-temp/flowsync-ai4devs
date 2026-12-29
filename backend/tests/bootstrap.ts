@@ -1,6 +1,8 @@
 import { assert } from '@japa/assert'
 import { apiClient } from '@japa/api-client'
 import app from '@adonisjs/core/services/app'
+import db from '@adonisjs/lucid/services/db'
+import { assertTestDatabase } from '#tests/database_guard'
 import type { Config } from '@japa/runner/types'
 import { pluginAdonisJS } from '@japa/plugin-adonisjs'
 import { dbAssertions } from '@adonisjs/lucid/plugins/db'
@@ -41,7 +43,9 @@ export const plugins: Config['plugins'] = [
  * The teardown functions are executed after all the tests
  */
 export const runnerHooks: Required<Pick<Config, 'setup' | 'teardown'>> = {
-  setup: [],
+  // Corre antes de importar ningún fichero de prueba: si lanza, no se ejecuta
+  // ninguna.
+  setup: [() => assertTestDatabase(db.manager.get(db.primaryConnectionName)?.config)],
   teardown: [],
 }
 

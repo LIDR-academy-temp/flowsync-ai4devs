@@ -1,0 +1,48 @@
+# Las dos bases de datos de FlowSync: la de desarrollo y la de pruebas.
+# Se gestionan desde el Makefile (`make db-up`, `make db-down`).
+#
+# Las credenciales son de juguete y solo valen aquí: los puertos se publican
+# únicamente en 127.0.0.1. Tienen que coincidir con `backend/.env.example`
+# (desarrollo) y con `backend/.env.test` (pruebas). El destino de pruebas está
+# repetido en `backend/tests/database_guard.ts`, que aborta si no coincide.
+
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: flowsync
+      POSTGRES_PASSWORD: flowsync
+      POSTGRES_DB: flowsync
+    ports:
+      - '127.0.0.1:54410:5432'
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      # `-h 127.0.0.1` no sobra: en el primer arranque la imagen levanta un
+      # servidor provisional que solo escucha en el socket Unix, y sin él la
+      # comprobación daría «sano» antes de que se acepten conexiones.
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U flowsync -d flowsync']
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  db-test:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: flowsync
+      POSTGRES_PASSWORD: flowsync
+      POSTGRES_DB: flowsync_test
+    ports:
+      - '127.0.0.1:54411:5432'
+    # En memoria y sin volumen: se vacía cada vez que se para el contenedor. El
+    # `tmpfs` tapa además el volumen anónimo que la imagen declara en esa ruta.
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U flowsync -d flowsync_test']
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  db-data:

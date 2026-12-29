@@ -1,3 +1,4 @@
+import env from '#start/env'
 import app from '@adonisjs/core/services/app'
 import { defineConfig } from '@adonisjs/lucid'
 
@@ -5,11 +6,11 @@ const dbConfig = defineConfig({
   /**
    * Default connection used for all queries.
    */
-  connection: 'sqlite',
+  connection: 'pg',
 
   connections: {
     /**
-     * SQLite connection (default).
+     * SQLite connection. Ya no es la conexión por defecto.
      */
     sqlite: {
       client: 'better-sqlite3',
@@ -49,24 +50,35 @@ const dbConfig = defineConfig({
     },
 
     /**
-     * PostgreSQL connection.
-     * Install package to switch: npm install pg
+     * PostgreSQL connection (default). Las bases se declaran en `compose.yaml`;
+     * cuál se usa lo deciden las variables `DB_*`: `.env` en desarrollo y
+     * `.env.test` en las pruebas.
      */
-    // pg: {
-    //   client: 'pg',
-    //   connection: {
-    //     host: env.get('DB_HOST'),
-    //     port: env.get('DB_PORT'),
-    //     user: env.get('DB_USER'),
-    //     password: env.get('DB_PASSWORD'),
-    //     database: env.get('DB_DATABASE'),
-    //   },
-    //   migrations: {
-    //     naturalSort: true,
-    //     paths: ['database/migrations'],
-    //   },
-    //   debug: app.inDev,
-    // },
+    pg: {
+      client: 'pg',
+
+      connection: {
+        host: env.get('DB_HOST'),
+        port: env.get('DB_PORT'),
+        user: env.get('DB_USER'),
+        password: env.get('DB_PASSWORD'),
+        database: env.get('DB_DATABASE'),
+      },
+
+      migrations: {
+        naturalSort: true,
+        paths: ['database/migrations'],
+      },
+
+      /**
+       * Las mismas reglas que en SQLite: sin ellas cambiarían los tipos de
+       * `database/schema.ts` por configuración y no por el motor.
+       */
+      schemaGeneration: {
+        enabled: true,
+        rulesPaths: ['./database/schema_rules.js'],
+      },
+    },
 
     /**
      * MySQL / MariaDB connection.
