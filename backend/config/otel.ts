@@ -17,8 +17,9 @@ const otlpEndpoint = env.get('OTEL_EXPORTER_OTLP_ENDPOINT')
  *   `make image-run` la redirige a host.docker.internal.
  * - Con el destino activo y el contenedor parado, el exportador avisa en el log;
  *   la API sigue contestando. Para no cargar nada: `OTEL_SDK_DISABLED=true`.
- * - El SLO de la API (docs/slo/api.md) se mide sobre los spans de servidor HTTP
- *   que crea esta instrumentación.
+ * - El SLO de la API (docs/slo/api.md) se mide sobre el histograma
+ *   http.server.request.duration que emite esta instrumentación, no sobre las
+ *   trazas (que pueden muestrearse).
  */
 export default defineConfig({
   enabled: Boolean(otlpEndpoint),
